@@ -268,6 +268,15 @@ describe("parseArgs", () => {
     );
   });
 
+  it("rejects a blank port instead of binding an ephemeral one", () => {
+    // Number("") is 0, which would silently pick a random port, e.g. for
+    // `mcp-use start --port "$PORT"` when PORT is unset.
+    expect(() => parseArgs(["start", "--port="])).toThrow(/invalid port/i);
+    expect(() => parseArgs(["start", "-p", ""])).toThrow(/invalid port/i);
+    expect(() => parseArgs(["dev", "--port", "  "])).toThrow(/invalid port/i);
+    expect(parseArgs(["start", "--port", "0"]).port).toBe(0);
+  });
+
   it("rejects a flag with a missing value", () => {
     expect(() => parseArgs(["start", "--port"])).toThrow(/missing value/i);
     expect(() => parseArgs(["dev", "--entry", "--host"])).toThrow(

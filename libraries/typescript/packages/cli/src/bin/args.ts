@@ -251,7 +251,8 @@ export function resolveHost(
 
 /** Parse a `--port` value, rejecting anything that is not a valid port. */
 function parsePort(value: string): number {
-  const port = Number(value);
+  // Number("") and Number("  ") are 0; a blank value must not mean "ephemeral".
+  const port = value.trim() === "" ? Number.NaN : Number(value);
   if (!isValidPort(port)) {
     throw new Error(`Invalid port: ${value}`);
   }
